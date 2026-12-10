@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Alignment Funding Chart</title>
+<meta name="description" content="Interactive radar chart comparing six ways to fund AI alignment work across seven axes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* (fonts: Exo 2 throughout) VOICE work, presented beside a dark sci-fi title slide (banner: student-supplied mesh image)
+   IDEA a mission-control console: funding models read like signals on one scope
+   PICTURE glowing seven-axis radar; a drawn circuit board feeding a central chip in the header
+   COLOUR near-black ground, cyan glow; grants blue+cyan, VC violet+magenta, patient/gov neon green+amber
+   TYPE Exo 2 throughout
+   LAYOUT laptop: title left, circuit art right; radar left, axis detail right. phone: stacked */
+:root{color-scheme:dark;--bg:#04070d;--panel:#0a1422;--ink:#e6f6ff;--muted:#8fb3c9;--rule:#18344c;--glow:#3ee8ff;--accent:#3ee8ff;--c0:#4cc3ff;--c1:#2f6bff;--c2:#b26bff;--c3:#d81fb4;--c4:#5a4fd6;--c5:#7a3cc2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 "Exo 2",system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);background-image:radial-gradient(ellipse 70% 45% at 70% 0%,rgba(62,232,255,.13),transparent 70%),linear-gradient(rgba(62,232,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(62,232,255,.045) 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Exo 2",system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(26px,3.3vw,42px);max-width:18ch;color:#dffaff;text-shadow:0 0 10px rgba(62,232,255,.75),0 0 28px rgba(62,232,255,.35)}
+h2{font-size:clamp(18px,1.9vw,23px);margin-bottom:8px;color:#dffaff;text-shadow:0 0 10px rgba(62,232,255,.45)}
+h3{font-size:17px;color:var(--glow);text-shadow:0 0 8px rgba(62,232,255,.5)}
+p{margin:0}
+.lede{font-size:17px;color:var(--muted);max-width:60ch;margin-top:14px}
+.by{font-size:14px;color:var(--muted);margin-top:10px}
+.hero{background:#010a1b url(banner.jpg) center bottom/100% auto no-repeat;padding-bottom:calc(24.75vw + 8px);border-bottom:1px solid rgba(62,232,255,.12)}
+.top{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:stretch}
+.card{background:linear-gradient(160deg,rgba(16,32,54,.78),rgba(6,13,24,.92));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(62,232,255,.22);border-top-color:rgba(62,232,255,.55);border-radius:6px;padding:24px;box-shadow:0 12px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.hud{position:relative}
+.hud::before{content:"";position:absolute;inset:-2px;pointer-events:none;background:linear-gradient(var(--glow),var(--glow)) 0 0/18px 2px,linear-gradient(var(--glow),var(--glow)) 0 0/2px 18px,linear-gradient(var(--glow),var(--glow)) 100% 0/18px 2px,linear-gradient(var(--glow),var(--glow)) 100% 0/2px 18px,linear-gradient(var(--glow),var(--glow)) 0 100%/18px 2px,linear-gradient(var(--glow),var(--glow)) 0 100%/2px 18px,linear-gradient(var(--glow),var(--glow)) 100% 100%/18px 2px,linear-gradient(var(--glow),var(--glow)) 100% 100%/2px 18px;background-repeat:no-repeat;filter:drop-shadow(0 0 4px rgba(62,232,255,.8))}
+.chip,.axbtn,.btn{border-radius:0;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.chip:hover,.axbtn:hover,.btn:hover{transform:translateY(-2px)}
+.chip:not([aria-pressed=true]):hover,.axbtn:not([aria-current=true]):hover,.btn:hover{background-color:rgba(62,232,255,.12)}
+.chip:active,.axbtn:active,.btn:active{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.chip,.axbtn,.btn{transition:none}.chip:hover,.axbtn:hover,.btn:hover{transform:none}}
+.fig{position:relative;min-height:540px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:rgba(4,7,13,.6);color:var(--ink);font:500 14px "Exo 2",system-ui,sans-serif;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--glow);box-shadow:0 0 10px rgba(62,232,255,.3)}
+.chip:focus-visible,.axbtn:focus-visible,button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.chip .sw{width:12px;height:12px;border-radius:3px;flex:none}
+#legend .chip[aria-pressed=true] .sw{box-shadow:0 0 8px currentColor}
+#legend .chip[aria-pressed=false]{opacity:.4}
+.chip[aria-pressed=false] .sw{background:transparent!important;border:2px solid currentColor}
+.chip .ex{color:var(--muted);font-weight:400}
+.presets .chip[aria-pressed=true]{border-color:var(--glow);color:#dffaff;background:rgba(62,232,255,.12);box-shadow:0 0 12px rgba(62,232,255,.35)}
+.presets .chip[aria-pressed=true] .ex{color:inherit;opacity:.8}
+.btn{min-height:40px;padding:6px 14px;border:1px solid var(--glow);background:transparent;color:var(--glow);font:600 12px "Exo 2",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 10px rgba(62,232,255,.25),inset 0 0 10px rgba(62,232,255,.1)}
+.btn:hover{background:rgba(62,232,255,.15)}
+.axnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.axbtn{min-height:36px;padding:4px 10px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:500 13px "Exo 2",system-ui,sans-serif;cursor:pointer}
+.axbtn:hover{border-color:var(--glow)}
+.axbtn[aria-current=true]{border-color:var(--glow);color:#dffaff;background:rgba(62,232,255,.14);box-shadow:0 0 10px rgba(62,232,255,.35)}
+.q{color:var(--muted);margin:6px 0 14px}
+.rub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;padding:12px 0;border-block:1px solid var(--rule);margin-bottom:12px}
+.rub b{font-family:"Exo 2",system-ui,sans-serif;font-size:14px;color:var(--glow)}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ev li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px}
+.ev .nm{font-weight:600}
+.dots{display:flex;gap:3px;align-items:center;padding-top:5px}
+.dots i{width:9px;height:9px;border-radius:2px;border:1.5px solid currentColor;display:block}
+.dots i.on{background:currentColor;box-shadow:0 0 6px currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.two>div:last-child{align-self:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;white-space:nowrap}
+td.hi{font-weight:700;color:#dffaff;text-shadow:0 0 8px rgba(62,232,255,.6)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.prio{display:flex;flex-wrap:wrap;gap:6px}
+.rank{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:2px;background:#0f2236;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:2px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-family:"Exo 2",system-ui,sans-serif;font-size:13px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.src{columns:2 320px;column-gap:32px;font-size:14px;padding-left:18px;margin:10px 0 0;color:#c6dce8}
+.src li{break-inside:avoid;margin-bottom:8px}
+@media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:440px}}
+@media(max-width:600px){.fig{min-height:390px}.chip .ex{display:none}.card{padding:14px}th,td{padding:7px 4px}table{font-size:13px}.row{grid-template-columns:7.5em minmax(0,1fr) 3em}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap top">
+  <div>
+    <h1 id="title"></h1>
+    <p class="lede" id="intro"></p>
+    <p class="by" id="byline"></p>
+    <div class="tools"><button class="btn" id="allOn" type="button">Show all</button><button class="btn" id="cmp" type="button">Grants vs. VC</button></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:24px"><div class="wrap">
+  <div class="legend" id="legend" role="group" aria-label="Funding models"></div>
+  <div class="main">
+    <div class="card hud"><div class="fig" id="fig" aria-label="Radar chart of funding model scores"></div></div>
+    <aside class="card" id="detail" aria-live="polite"></aside>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap" style="display:grid;gap:20px">
+  <div class="card two">
+    <div>
+      <h2>Which model fits my project?</h2>
+      <p class="q" style="margin:0">Pick a project type, or choose the axes that matter most to you.</p>
+      <div class="presets" id="presets"></div>
+      <div class="prio" id="prio" role="group" aria-label="Priority axes"></div>
+    </div>
+    <div>
+      <div class="rank" id="rank"></div>
+      <p class="note">Fit = a weighted average of the scores, shown as a percent of the maximum. It's meant as a starting point for a decision, not a recommendation.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>All scores</h2>
+    <div class="scroll"><table id="tbl"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <h2>Sources and method</h2>
+  <p class="q" style="margin:0">Scores use the 1–5 rubric for each axis. Each one is tied to the source listed in its note.</p>
+  <ol class="src" id="sources"></ol>
+</div></section>
+</main>
+
+<script src="data.js"></script>
+<script>
+if(!window.RADAR){document.body.insertAdjacentHTML('afterbegin','<p style="padding:24px;color:#ff8fa3;font:16px "Exo 2",system-ui,sans-serif">The page could not load data.js. Check your last edit for a missing quote mark or comma.</p>');}
+else{
+const R=window.RADAR;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=R.models.map(m=>({id:m.id,n:esc(m.name),d:esc(m.description)}));
+const A=R.axes.map(a=>({id:a.id,n:esc(a.name),s:esc(a.shortName),q:esc(a.question),r:[esc(a.rubric[1]),esc(a.rubric[3]),esc(a.rubric[5])],
+ v:R.models.map(m=>Math.max(0,Math.min(5,+((a.scores[m.id]||{}).score)||0))),e:R.models.map(m=>esc((a.scores[m.id]||{}).note||''))}));
+const P=R.presets.map(p=>({n:esc(p.name),x:esc(p.example||''),w:{...p.weights}}));
+R.models.forEach((m,i)=>document.documentElement.style.setProperty('--c'+i,m.color));
+document.getElementById('title').textContent=R.title;
+document.getElementById('intro').textContent=R.intro;
+document.getElementById('byline').textContent=R.byline;
+document.getElementById('sources').innerHTML=R.sources.map(s=>'<li>'+esc(s).replace(/_(.+?)_/g,'<i>$1</i>')+'</li>').join('');
+const on=new Set(M.map(m=>m.id));let cur=0,hov=null,wts={...P[0].w},preset=0;
+const col=i=>`var(--c${i})`;
+const $=id=>document.getElementById(id);
+const fig=$('fig');
+function legend(){
+ $('legend').innerHTML=M.map((m,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${on.has(m.id)}" title="${m.d}"><span class="sw" style="background:${col(i)}"></span>${m.n}</button>`).join('');
+}
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight,narrow=W<520;
+ const mx=narrow?68:118,my=narrow?40:48,R=Math.max(60,Math.min(W/2-mx,H/2-my)),cx=W/2,cy=H/2,n=A.length;
+ const ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v/5,cy+Math.sin(ang(i))*R*v/5];
+ let s='';
+ for(let k=1;k<=5;k++){s+=`<polygon points="${A.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="var(--rule)" stroke-width="${k==5?1.5:1}"/>`;}
+ A.forEach((a,i)=>{const[x,y]=pt(i,5);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${i==cur?'var(--ink)':'var(--rule)'}" stroke-width="${i==cur?2:1}"/>`;});
+ for(let k=1;k<=5;k++){const[x,y]=pt(0,k);s+=`<text x="${x+6}" y="${y+4}" font-size="12" fill="var(--muted)">${k}</text>`;}
+ M.forEach((m,mi)=>{if(!on.has(m.id))return;const dim=hov!==null&&hov!==mi,solo=hov===mi||(hov===null&&on.size===1);
+  const pts=A.map((a,i)=>pt(i,a.v[mi]).join(',')).join(' ');
+  s+=`<g opacity="${dim?.15:1}" filter="url(#gl)"><polygon points="${pts}" fill="${col(mi)}" fill-opacity="${solo?.24:0}" stroke="${col(mi)}" stroke-width="${solo?3.2:2.5}" stroke-linejoin="round"/>`;
+  A.forEach((a,i)=>{const[x,y]=pt(i,a.v[mi]);s+=`<circle cx="${x}" cy="${y}" r="4" fill="${col(mi)}" stroke="${col(mi)}" stroke-width="2"/>`;});
+  s+='</g>';});
+ A.forEach((a,i)=>{const c=Math.cos(ang(i)),sn=Math.sin(ang(i));const x=cx+c*(R+16),y=cy+sn*(R+16)+(sn>.3?12:sn<-.3?-4:4);
+  const anc=Math.abs(c)<.2?'middle':c>0?'start':'end';const lab=narrow?a.s:a.n;
+  const sp=lab.indexOf(' ');const words=lab.length>11&&sp>0?[lab.slice(0,sp),lab.slice(sp+1)]:[lab];
+  s+=`<text class="axl" data-i="${i}" x="${x}" y="${y}" text-anchor="${anc}" font-size="${narrow?13:14}" font-weight="${i==cur?700:500}" fill="${i==cur?'var(--accent)':'var(--ink)'}" style="cursor:pointer;paint-order:stroke;stroke:var(--panel);stroke-width:4px">${words.map((w,j)=>`<tspan x="${x}" dy="${j?15:0}">${w}</tspan>`).join('')}</text>`;});
+ fig.innerHTML=`<svg role="img" aria-label="Radar chart"><defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${s}</svg>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function detail(){
+ const a=A[cur];
+ $('detail').innerHTML=`<div class="axnav">${A.map((x,i)=>`<button type="button" class="axbtn" data-i="${i}" aria-current="${i==cur}">${x.s}</button>`).join('')}</div>
+ <h3>${a.n}</h3><p class="q">${a.q}</p>
+ <div class="rub"><b>1</b><span>${a.r[0]}</span><b>3</b><span>${a.r[1]}</span><b>5</b><span>${a.r[2]}</span></div>
+ <ul class="ev">${M.map((m,i)=>({m,i})).sort((p,q)=>a.v[q.i]-a.v[p.i]).map(({m,i})=>`<li><span class="dots" style="color:${col(i)}" aria-label="${a.v[i]} out of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=a.v[i]?'on':''}"></i>`).join('')}</span><span><span class="nm">${m.n}</span> · ${a.v[i]}<br>${a.e[i]}</span></li>`).join('')}</ul>`;
+}
+function table(){
+ $('tbl').innerHTML=`<thead><tr><th>Model</th>${A.map(a=>`<th>${a.s}</th>`).join('')}</tr></thead><tbody>${M.map((m,i)=>`<tr><td><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col(i)};margin-right:6px"></span>${m.n}</td>${A.map(a=>`<td class="${a.v[i]==Math.max(...a.v)?' hi':''}">${a.v[i]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function matcher(){
+ $('presets').innerHTML=P.map((p,i)=>`<button type="button" class="chip" data-p="${i}" aria-pressed="${preset===i}">${p.n}${p.x?` <span class="ex">(${p.x})</span>`:''}</button>`).join('');
+ $('prio').innerHTML=A.map(a=>`<button type="button" class="axbtn" data-a="${a.id}" aria-current="${!!wts[a.id]}">${a.s}${wts[a.id]>1?' ×'+wts[a.id]:''}</button>`).join('');
+ const keys=Object.keys(wts),tot=keys.reduce((t,k)=>t+wts[k],0);
+ if(!tot){$('rank').innerHTML='<p class="q">Choose at least one axis to rank the models.</p>';return;}
+ const res=M.map((m,i)=>({m,i,f:Math.round(100*keys.reduce((t,k)=>t+A.find(a=>a.id==k).v[i]*wts[k],0)/(5*tot))})).sort((p,q)=>q.f-p.f);
+ $('rank').innerHTML=res.map(r=>`<div class="row"><span>${r.m.n}</span><span class="bar"><span style="width:${r.f}%;background:${col(r.i)}"></span></span><span class="v">${r.f}%</span></div>`).join('');
+}
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('[data-i],[data-p],[data-a],#allOn,#cmp');if(!t)return;
+ if(t.id=='allOn'){M.forEach(m=>on.add(m.id));}
+ else if(t.id=='cmp'){on.clear();(R.compareButton||[]).forEach(x=>on.add(x));}
+ else if(t.classList.contains('chip')&&t.dataset.i){const id=M[+t.dataset.i].id;on.has(id)?on.delete(id):on.add(id);}
+ else if(t.dataset.i){cur=+t.dataset.i;detail();}
+ else if(t.dataset.p){preset=+t.dataset.p;wts={...P[preset].w};matcher();return;}
+ else if(t.dataset.a){const k=t.dataset.a;wts[k]?delete wts[k]:wts[k]=1;preset=null;matcher();return;}
+ legend();draw();
+});
+$('legend').addEventListener('mouseover',e=>{const c=e.target.closest('.chip');const i=c?+c.dataset.i:null;if(i!==hov&&c&&on.has(M[i].id)){hov=i;draw();}});
+$('legend').addEventListener('mouseleave',()=>{hov=null;draw();});
+legend();detail();table();matcher();draw();
+}
+</script>
+</body>
+</html>
